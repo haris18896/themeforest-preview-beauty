@@ -1,0 +1,232 @@
+{% style %}
+  .testimonials-{{ section.id }} {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+  .testimonials-slider {
+    display: flex;
+    transition: var(--transition-slow);
+  }
+  .testimonial-slide {
+    min-width: 100%;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+    display: none;
+    text-align: center;
+    padding: 1rem 2rem;
+  }
+  .testimonial-slide.is-active {
+    opacity: 1;
+    display: block;
+  }
+  .testimonial__stars {
+    color: var(--color-sale-badge);
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.1em;
+  }
+  .testimonial__quote {
+    font-family: var(--font-heading-family);
+    font-size: 1.85rem;
+    font-weight: 300;
+    line-height: 1.4;
+    color: var(--color-text);
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 768px) {
+    .testimonial__quote {
+      font-size: 1.5rem;
+    }
+  }
+  .testimonial__meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .testimonial__photo {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .testimonial__author-info {
+    text-align: left;
+  }
+  .testimonial__author {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-text);
+  }
+  .testimonial__author-sub {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  /* Slider Navigation Arrows */
+  .testimonials__nav {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .testimonials__nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+    transition: var(--transition-base);
+  }
+  .testimonials__nav-btn:hover {
+    border-color: var(--color-text);
+    background-color: var(--color-text);
+    color: var(--color-background);
+  }
+  .testimonials__nav-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+{% endstyle %}
+
+<div class="section" style="background-color: var(--color-background-alt);">
+  <div class="container testimonials-{{ section.id }}">
+    
+    <!-- Testimonials Slider Wrapper -->
+    <div class="testimonials-slider-container">
+      <div class="testimonials-slider" id="TestimonialSlider-{{ section.id }}">
+        {%- for block in section.blocks -%}
+          <div class="testimonial-slide{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+            <!-- Star Ratings -->
+            <div class="testimonial__stars">
+              {%- for i in (1..block.settings.stars) -%}★{%- endfor -%}
+            </div>
+            
+            <!-- Quote Text -->
+            <blockquote class="testimonial__quote">
+              "{{ block.settings.quote | escape }}"
+            </blockquote>
+            
+            <!-- Author Info details -->
+            <div class="testimonial__meta">
+              {%- if block.settings.author_image != blank -%}
+                <img class="testimonial__photo"
+                  src="{{ block.settings.author_image | image_url: width: 100, height: 100 }}"
+                  alt="{{ block.settings.author | escape }}"
+                  loading="lazy">
+              {%- endif -%}
+              <div class="testimonial__author-info">
+                <div class="testimonial__author">{{ block.settings.author | escape }}</div>
+                {%- if block.settings.author_sub != blank -%}
+                  <div class="testimonial__author-sub">{{ block.settings.author_sub | escape }}</div>
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <!-- Arrow Navigation Button triggers -->
+    {%- if section.blocks.size > 1 -%}
+      <div class="testimonials__nav">
+        <button type="button" class="testimonials__nav-btn testimonials__nav-btn--prev" onclick="moveTestimonial(-1)" aria-label="Previous testimonial">
+          <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 5H1M5 9L1 5l4-4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button type="button" class="testimonials__nav-btn testimonials__nav-btn--next" onclick="moveTestimonial(1)" aria-label="Next testimonial">
+          <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M1 5h8M5 9l4-4-4-4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+<script>
+  let currentTestimonialIndex = 0;
+  const testimonialSlides = document.querySelectorAll('#TestimonialSlider-{{ section.id }} .testimonial-slide');
+  
+  function moveTestimonial(direction) {
+    if (testimonialSlides.length <= 1) return;
+    
+    // Hide current slide
+    testimonialSlides[currentTestimonialIndex].classList.remove('is-active');
+    
+    // Calculate new index
+    currentTestimonialIndex += direction;
+    if (currentTestimonialIndex >= testimonialSlides.length) {
+      currentTestimonialIndex = 0;
+    } else if (currentTestimonialIndex < 0) {
+      currentTestimonialIndex = testimonialSlides.length - 1;
+    }
+    
+    // Show new slide
+    testimonialSlides[currentTestimonialIndex].classList.add('is-active');
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Testimonials Carousel",
+  "max_blocks": 6,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "range",
+          "id": "stars",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Rating Stars",
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote Text",
+          "default": "This oil has completely re-balanced my skin. It feels deeply hydrated and smooth without looking greasy. Absolutely in love with this ritual!"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author Name",
+          "default": "Sarah Jenkins"
+        },
+        {
+          "type": "text",
+          "id": "author_sub",
+          "label": "Author Subtitle / Role",
+          "default": "Verified Buyer, Austin TX"
+        },
+        {
+          "type": "image_picker",
+          "id": "author_image",
+          "label": "Author Photo (Optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials Carousel",
+      "blocks": [
+        { "type": "testimonial" },
+        { "type": "testimonial" }
+      ]
+    }
+  ]
+}
+{% endschema %}

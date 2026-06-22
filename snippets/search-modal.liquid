@@ -1,0 +1,127 @@
+{% style %}
+  .search-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 110;
+    visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-base);
+  }
+  .search-modal.is-active {
+    visibility: visible;
+  }
+  .search-modal__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(250, 250, 248, 0.95);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: var(--transition-base);
+  }
+  .search-modal.is-active .search-modal__overlay {
+    opacity: 1;
+  }
+  .search-modal__content {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 600px;
+    padding: 2rem;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: var(--transition-slow);
+  }
+  .search-modal.is-active .search-modal__content {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .search-modal__close {
+    position: absolute;
+    top: -3rem;
+    right: 2rem;
+    color: var(--color-text);
+  }
+  .search-modal__close svg {
+    width: 24px;
+    height: 24px;
+  }
+  .search-form {
+    display: flex;
+    border-bottom: 2px solid var(--color-text);
+    padding-bottom: 0.5rem;
+  }
+  .search-form__input {
+    flex-grow: 1;
+    font-family: var(--font-heading-family);
+    font-size: 2rem;
+    color: var(--color-text);
+    outline: none;
+    border: none;
+    background: transparent;
+  }
+  .search-form__input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.5;
+  }
+  .search-form__submit {
+    color: var(--color-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1rem;
+  }
+  .search-form__submit svg {
+    width: 24px;
+    height: 24px;
+  }
+{% endstyle %}
+
+<div id="SearchModal" class="search-modal" role="dialog" aria-modal="true" aria-label="{{ 'general.search.title' | t }}" tabindex="-1">
+  <div class="search-modal__overlay" onclick="toggleSearchModal(false)"></div>
+  <div class="search-modal__content">
+    <button type="button" class="search-modal__close header__action-btn" onclick="toggleSearchModal(false)" aria-label="{{ 'general.accessibility.close' | t }}">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M14 2L2 14M2 2l12 12" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+      <input class="search-form__input"
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="{{ 'general.search.placeholder' | t }}"
+        aria-label="{{ 'general.search.placeholder' | t }}">
+      <input type="hidden" name="type" value="product">
+      <button type="submit" class="search-form__submit" aria-label="{{ 'general.search.submit' | t }}">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+        </svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function toggleSearchModal(open) {
+    const modal = document.getElementById('SearchModal');
+    if (!modal) return;
+    if (open) {
+      modal.classList.add('is-active');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => {
+        modal.querySelector('.search-form__input').focus();
+      }, 100);
+    } else {
+      modal.classList.remove('is-active');
+      document.body.style.overflow = '';
+    }
+  }
+</script>

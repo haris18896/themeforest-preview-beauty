@@ -1,0 +1,257 @@
+{% style %}
+  .footer {
+    background-color: var(--color-background-alt);
+    border-top: 1px solid var(--color-border);
+    padding-top: 5rem;
+    padding-bottom: 3rem;
+    color: var(--color-text);
+  }
+  .footer__grid {
+    display: grid;
+    grid-template-columns: 2fr repeat(2, 1fr) 2fr;
+    gap: 3rem;
+    margin-bottom: 4rem;
+  }
+  @media (max-width: 990px) {
+    .footer__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+  }
+  @media (max-width: 576px) {
+    .footer__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .footer__block-title {
+    font-family: var(--font-body-family);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1.5rem;
+    color: var(--color-text);
+  }
+  .footer__text {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+  .footer__menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .footer__menu-item {
+    margin-bottom: 0.75rem;
+  }
+  .footer__menu-link {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+  .footer__menu-link:hover {
+    color: var(--color-accent);
+  }
+  
+  /* Newsletter Form Styling */
+  .footer-newsletter__form {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .footer-newsletter__input {
+    flex-grow: 1;
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    color: var(--color-text);
+    border-radius: var(--button-radius);
+    outline: none;
+  }
+  .footer-newsletter__input:focus {
+    border-color: var(--color-accent);
+  }
+  .footer-newsletter__button {
+    background-color: var(--color-text);
+    color: var(--color-background);
+    padding: 0.75rem 1.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-radius: var(--button-radius);
+    transition: var(--transition-base);
+  }
+  .footer-newsletter__button:hover {
+    background-color: var(--color-accent);
+    color: var(--color-button-text);
+  }
+
+  .footer__bottom {
+    border-top: 1px solid var(--color-border);
+    padding-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  .footer__copyright {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+  .footer__socials {
+    display: flex;
+    gap: 1.25rem;
+  }
+  .footer__social-link svg {
+    width: 18px;
+    height: 18px;
+    color: var(--color-text-muted);
+    transition: var(--transition-base);
+  }
+  .footer__social-link:hover svg {
+    color: var(--color-accent);
+  }
+{% endstyle %}
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      {%- for block in section.blocks -%}
+        <div class="footer__block" {{ block.shopify_attributes }}>
+          {%- case block.type -%}
+            
+            {%- when 'brand_info' -%}
+              {%- if block.settings.title != blank -%}
+                <h3 class="footer__block-title">{{ block.settings.title }}</h3>
+              {%- endif -%}
+              <div class="footer__text">
+                {{ block.settings.bio }}
+              </div>
+
+            {%- when 'menu' -%}
+              {%- if block.settings.title != blank -%}
+                <h3 class="footer__block-title">{{ block.settings.title }}</h3>
+              {%- endif -%}
+              <ul class="footer__menu">
+                {%- for link in linklists[block.settings.menu].links -%}
+                  <li class="footer__menu-item">
+                    <a href="{{ link.url }}" class="footer__menu-link">{{ link.title }}</a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+
+            {%- when 'newsletter' -%}
+              {%- if block.settings.title != blank -%}
+                <h3 class="footer__block-title">{{ block.settings.title }}</h3>
+              {%- endif -%}
+              <div class="footer__text">
+                {{ block.settings.description }}
+              </div>
+              {%- form 'customer', class: 'footer-newsletter__form' -%}
+                <input type="hidden" name="contact[tags]" value="newsletter">
+                <input class="footer-newsletter__input"
+                  type="email"
+                  name="contact[email]"
+                  value="{{ form.email }}"
+                  placeholder="{{ 'general.newsletter.placeholder' | t }}"
+                  aria-label="{{ 'general.newsletter.placeholder' | t }}"
+                  required>
+                <button type="submit" class="footer-newsletter__button" aria-label="{{ 'general.newsletter.button_label' | t }}">
+                  {{ 'general.newsletter.button_label' | t }}
+                </button>
+              {%- endform -%}
+
+          {%- endcase -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <div class="footer__bottom">
+      <div class="footer__copyright">
+        &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved. Powered by Shopify.
+      </div>
+      
+      <!-- Social Media Icons -->
+      <div class="footer__socials">
+        {%- if settings.social_instagram_link != blank -%}
+          <a href="{{ settings.social_instagram_link }}" class="footer__social-link" aria-label="Instagram">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051C.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if settings.social_facebook_link != blank -%}
+          <a href="{{ settings.social_facebook_link }}" class="footer__social-link" aria-label="Facebook">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "max_blocks": 5,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "brand_info",
+      "name": "Brand Info",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Pure Ritual"
+        },
+        {
+          "type": "textarea",
+          "id": "bio",
+          "label": "Brand Bio",
+          "default": "Elevating daily self-care through nature-guided, scientifically verified skincare formulations. Clean, vegan, and mindfully packaged."
+        }
+      ]
+    },
+    {
+      "type": "menu",
+      "name": "Navigation Menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Quick Links"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu",
+          "default": "footer"
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter Block",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Join our ritual"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Subscribe to receive skincare tips, ritual routines, and 10% off your first order."
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

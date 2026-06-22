@@ -1,0 +1,285 @@
+{% style %}
+  .header {
+    background-color: var(--color-background);
+    border-bottom: 1px solid var(--color-border);
+    padding: 1.5rem 0;
+    transition: var(--transition-base);
+  }
+  .header--sticky {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    padding: 1rem 0;
+  }
+  .header__container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .header__logo-link {
+    font-family: var(--font-heading-family);
+    font-size: 1.75rem;
+    font-weight: 400;
+    color: var(--color-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .header__logo-img {
+    display: block;
+    max-width: {{ section.settings.logo_width }}px;
+  }
+  .header__nav {
+    display: flex;
+    gap: 2rem;
+  }
+  @media (max-width: 990px) {
+    .header__nav {
+      display: none;
+    }
+  }
+  .header__nav-item {
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text);
+    padding: 0.5rem 0;
+    position: relative;
+  }
+  .header__nav-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background-color: var(--color-accent);
+    transition: var(--transition-base);
+  }
+  .header__nav-item:hover::after {
+    width: 100%;
+  }
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .header__action-btn {
+    color: var(--color-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .header__action-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .header__cart-count {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    background-color: var(--color-accent);
+    color: var(--color-button-text);
+    font-size: 0.7rem;
+    font-weight: 600;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .header__menu-toggle {
+    display: none;
+  }
+  @media (max-width: 990px) {
+    .header__menu-toggle {
+      display: flex;
+    }
+  }
+
+  /* Mobile Nav Drawer */
+  .mobile-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    z-index: 100;
+    visibility: hidden;
+    transition: var(--transition-base);
+  }
+  .mobile-drawer.is-active {
+    visibility: visible;
+  }
+  .mobile-drawer__overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4);
+    opacity: 0;
+    transition: var(--transition-base);
+  }
+  .mobile-drawer.is-active .mobile-drawer__overlay {
+    opacity: 1;
+  }
+  .mobile-drawer__inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 80%;
+    max-width: 350px;
+    background-color: var(--color-background);
+    transform: translateX(-100%);
+    transition: var(--transition-slow);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .mobile-drawer.is-active .mobile-drawer__inner {
+    transform: translateX(0);
+  }
+  .mobile-drawer__close {
+    align-self: flex-end;
+  }
+  .mobile-drawer__close svg {
+    width: 20px;
+    height: 20px;
+  }
+  .mobile-drawer__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .mobile-drawer__nav-link {
+    font-family: var(--font-heading-family);
+    font-size: 1.5rem;
+    color: var(--color-text);
+  }
+{% endstyle %}
+
+<header class="header{% if section.settings.sticky %} header--sticky{% endif %}">
+  <div class="container header__container">
+    
+    <!-- Mobile Menu Hamburger -->
+    <button type="button" class="header__action-btn header__menu-toggle" onclick="toggleMobileMenu(true)" aria-label="Open navigation menu">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 5h14M3 10h14M3 15h14" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <!-- Logo / Brand Title -->
+    <div class="header__logo">
+      <a href="{{ routes.root_url }}" class="header__logo-link">
+        {%- if section.settings.logo != blank -%}
+          <img class="header__logo-img"
+            src="{{ section.settings.logo | image_url: width: 300 }}"
+            alt="{{ section.settings.logo.alt | default: shop.name | escape }}"
+            width="{{ section.settings.logo_width }}"
+            height="{{ section.settings.logo_width | divided_by: section.settings.logo.aspect_ratio | round }}">
+        {%- else -%}
+          {{ shop.name }}
+        {%- endif -%}
+      </a>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <nav class="header__nav" role="navigation">
+      {%- for link in linklists[section.settings.menu].links -%}
+        <a href="{{ link.url }}" class="header__nav-item">{{ link.title }}</a>
+      {%- endfor -%}
+    </nav>
+
+    <!-- Header Actions (Search, Cart) -->
+    <div class="header__actions">
+      <!-- Search Trigger -->
+      <button type="button" class="header__action-btn" onclick="toggleSearchModal(true)" aria-label="Search site">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+        </svg>
+      </button>
+
+      <!-- Cart Icon Trigger -->
+      <button type="button" class="header__action-btn" onclick="openCartDrawer()" aria-label="Open cart">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+        </svg>
+        <span class="header__cart-count">{{ cart.item_count }}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Navigation Drawer -->
+<div id="MobileNavDrawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
+  <div class="mobile-drawer__overlay" onclick="toggleMobileMenu(false)"></div>
+  <div class="mobile-drawer__inner">
+    <button type="button" class="mobile-drawer__close header__action-btn" onclick="toggleMobileMenu(false)" aria-label="Close menu">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M14 2L2 14M2 2l12 12" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <nav class="mobile-drawer__nav">
+      {%- for link in linklists[section.settings.menu].links -%}
+        <a href="{{ link.url }}" class="mobile-drawer__nav-link" onclick="toggleMobileMenu(false)">{{ link.title }}</a>
+      {%- endfor -%}
+    </nav>
+  </div>
+</div>
+
+<!-- Search Overlay Modal -->
+{% render 'search-modal' %}
+
+<script>
+  function toggleMobileMenu(open) {
+    const drawer = document.getElementById('MobileNavDrawer');
+    if (!drawer) return;
+    if (open) {
+      drawer.classList.add('is-active');
+      document.body.style.overflow = 'hidden';
+    } else {
+      drawer.classList.remove('is-active');
+      document.body.style.overflow = '';
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo Image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 50,
+      "max": 250,
+      "step": 10,
+      "unit": "px",
+      "label": "Logo Width",
+      "default": 120
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Enable Sticky Header",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

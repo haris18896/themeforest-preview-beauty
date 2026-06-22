@@ -1,0 +1,54 @@
+{
+  "current": {
+    "color_bg": "#FAFAF8",
+    "color_bg_alt": "#F2F2EE",
+    "color_text": "#1A1A1A",
+    "color_text_muted": "#60605E",
+    "color_accent": "#87A878",
+    "color_accent_hover": "#6C8A5F",
+    "color_border": "#E2E2DC",
+    "color_sale_badge": "#C9A99A",
+    "color_button_text": "#FFFFFF",
+    "font_body_size": 15,
+    "font_heading_scale": 100,
+    "container_max_width": 1280,
+    "button_radius": 0,
+    "cart_type": "drawer",
+    "social_instagram_link": "https://instagram.com/pureritual",
+    "social_facebook_link": "https://facebook.com/pureritual"
+  },
+  "presets": {
+    "Pure": {
+      "color_bg": "#FAFAF8",
+      "color_bg_alt": "#F2F2EE",
+      "color_text": "#1A1A1A",
+      "color_text_muted": "#60605E",
+      "color_accent": "#87A878",
+      "color_accent_hover": "#6C8A5F",
+      "color_border": "#E2E2DC",
+      "color_sale_badge": "#C9A99A",
+      "color_button_text": "#FFFFFF",
+      "font_body_size": 15,
+      "font_heading_scale": 100,
+      "container_max_width": 1280,
+      "button_radius": 0,
+      "cart_type": "drawer"
+    },
+    "Vital": {
+      "color_bg": "#FFFFFF",
+      "color_bg_alt": "#F4F6F4",
+      "color_text": "#1A1A1A",
+      "color_text_muted": "#556255",
+      "color_accent": "#1E3F20",
+      "color_accent_hover": "#142B15",
+      "color_border": "#DFE4DF",
+      "color_sale_badge": "#D99D4E",
+      "color_button_text": "#FFFFFF",
+      "font_body_size": 15,
+      "font_heading_scale": 105,
+      "container_max_width": 1280,
+      "button_radius": 4,
+      "cart_type": "drawer"
+    }
+  }
+}

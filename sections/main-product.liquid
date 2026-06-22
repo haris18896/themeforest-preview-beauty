@@ -1,0 +1,418 @@
+{% style %}
+  .product-page {
+    padding-top: 3rem;
+    padding-bottom: 5rem;
+  }
+  .product-page__grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 4rem;
+  }
+  @media (max-width: 990px) {
+    .product-page__grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  /* Gallery Styling */
+  .product-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .product-gallery__main {
+    aspect-ratio: 4 / 5;
+    background-color: var(--color-background-alt);
+    border-radius: var(--button-radius);
+    overflow: hidden;
+  }
+  .product-gallery__main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .product-gallery__thumbs {
+    display: flex;
+    gap: 1rem;
+  }
+  .product-gallery__thumb {
+    width: 80px;
+    aspect-ratio: 4 / 5;
+    background-color: var(--color-background-alt);
+    border-radius: var(--button-radius);
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .product-gallery__thumb--active {
+    border-color: var(--color-accent);
+  }
+
+  /* Product details info */
+  .product-info {
+    position: sticky;
+    top: 6rem;
+  }
+  .product-info__vendor {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-accent);
+    margin-bottom: 0.5rem;
+  }
+  .product-info__title {
+    font-weight: 300;
+    margin-bottom: 0.75rem;
+  }
+  .product-info__price {
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+  }
+  .product-info__price del {
+    color: var(--color-text-muted);
+    font-size: 1.2rem;
+    margin-right: 0.75rem;
+  }
+  .product-info__desc {
+    color: var(--color-text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+
+  /* Swatches and variant settings */
+  .product-option {
+    margin-bottom: 1.5rem;
+  }
+  .product-option__title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+  }
+  .swatches-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .swatch-item {
+    border: 1px solid var(--color-border);
+    padding: 0.5rem 1.25rem;
+    font-size: 0.85rem;
+    border-radius: var(--button-radius);
+    cursor: pointer;
+    transition: var(--transition-base);
+  }
+  .swatch-item:hover, .swatch-item.is-selected {
+    border-color: var(--color-text);
+  }
+  
+  /* Shipping widget */
+  .shipping-estimate {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: var(--color-background-alt);
+    padding: 1rem;
+    border-radius: var(--button-radius);
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    font-size: 0.85rem;
+  }
+  .shipping-estimate svg {
+    width: 20px;
+    height: 20px;
+    color: var(--color-accent);
+  }
+
+  /* Accordion styling */
+  .accordion {
+    border-top: 1px solid var(--color-border);
+    padding: 1rem 0;
+  }
+  .accordion:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .accordion__summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+  .accordion__content {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    padding-top: 0.75rem;
+  }
+
+  /* Sticky ATC Bar */
+  .sticky-atc {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: var(--color-background);
+    border-top: 1px solid var(--color-border);
+    padding: 1rem 2rem;
+    z-index: 40;
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.03);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transform: translateY(100%);
+    transition: var(--transition-slow);
+  }
+  .sticky-atc.is-visible {
+    transform: translateY(0);
+  }
+  .sticky-atc__product {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .sticky-atc__image {
+    width: 50px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background-color: var(--color-background-alt);
+    border-radius: var(--button-radius);
+  }
+  .sticky-atc__title {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .sticky-atc__actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  @media (max-width: 768px) {
+    .sticky-atc {
+      padding: 0.75rem 1rem;
+    }
+    .sticky-atc__product {
+      display: none;
+    }
+    .sticky-atc__actions {
+      width: 100%;
+    }
+  }
+{% endstyle %}
+
+<section class="product-page">
+  <div class="container">
+    <div class="product-page__grid">
+      
+      <!-- Gallery Column -->
+      <div class="product-gallery">
+        <div class="product-gallery__main">
+          {%- if product.featured_media != blank -%}
+            <img id="ProductMainImage"
+              src="{{ product.featured_media | image_url: width: 1000 }}"
+              alt="{{ product.featured_media.alt | escape }}"
+              loading="lazy">
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+        </div>
+        
+        {%- if product.media.size > 1 -%}
+          <div class="product-gallery__thumbs">
+            {%- for media in product.media -%}
+              <div class="product-gallery__thumb{% if forloop.first %} product-gallery__thumb--active{% endif %}"
+                onclick="changeProductImage(this, '{{ media | image_url: width: 1000 }}')">
+                <img src="{{ media | image_url: width: 120 }}" alt="{{ media.alt | escape }}" loading="lazy">
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <!-- Info Details Column -->
+      <div class="product-info">
+        {%- if product.vendor != blank -%}
+          <div class="product-info__vendor">{{ product.vendor }}</div>
+        {%- endif -%}
+
+        <h1 class="product-info__title">{{ product.title | escape }}</h1>
+
+        <!-- Star Reviews breakdown -->
+        <div style="display: flex; gap: 4px; color: var(--color-sale-badge); margin-bottom: 1.25rem;">
+          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+          <span style="color: var(--color-text-muted); font-size: 0.85rem; margin-left: 0.5rem;">5.0 (24 reviews)</span>
+        </div>
+
+        <div class="product-info__price" id="ProductPrice">
+          {%- if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price -%}
+            <del>{{ product.selected_or_first_available_variant.compare_at_price | money }}</del>
+            <ins style="color: var(--color-accent); text-decoration: none;">{{ product.selected_or_first_available_variant.price | money }}</ins>
+          {%- else -%}
+            {{ product.selected_or_first_available_variant.price | default: 4900 | money }}
+          {%- endif -%}
+        </div>
+
+        <div class="product-info__desc">
+          {%- if product.description != blank -%}
+            {{ product.description }}
+          {%- else -%}
+            <p>An exquisite formulation enriched with cold-pressed rosehip seed extract, essential nutrients, and botanical lipids. Absorbs instantly to leave a velvet, non-greasy glow.</p>
+          {%- endif -%}
+        </div>
+
+        <!-- Add to Cart Form -->
+        {%- form 'product', product, id: 'ProductForm', class: 'product-form' -%}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          
+          <!-- Variant Swatches -->
+          {%- unless product.has_only_default_variant -%}
+            {%- for option in product.options_with_values -%}
+              <div class="product-option">
+                <div class="product-option__title">{{ option.name }}</div>
+                <div class="swatches-list">
+                  {%- for value in option.values -%}
+                    <div class="swatch-item{% if option.selected_value == value %} is-selected{% endif %}"
+                      onclick="selectVariantOption(this, '{{ option.position }}', '{{ value | escape }}')">
+                      {{ value }}
+                    </div>
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endfor -%}
+          {%- endunless -%}
+
+          <!-- Quantity Selector -->
+          <div class="product-option">
+            <div class="product-option__title">{{ 'products.product.quantity' | t }}</div>
+            <div class="quantity-selector">
+              <button type="button" onclick="adjustQty(-1)" aria-label="Decrease quantity">-</button>
+              <input type="number" id="ProductQuantity" name="quantity" value="1" min="1" aria-label="Quantity">
+              <button type="button" onclick="adjustQty(1)" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <!-- Add to Cart Button -->
+          <button type="submit" name="add" class="button button--primary button--full-width" style="padding: 1.1rem; font-size: 0.95rem; margin-top: 1.5rem;"
+            {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
+            {%- if product.selected_or_first_available_variant.available -%}
+              {{ 'products.product.add_to_cart' | t }}
+            {%- else -%}
+              {{ 'products.product.sold_out' | t }}
+            {%- endif -%}
+          </button>
+        {%- endform -%}
+
+        <!-- Shipping estimation widget -->
+        <div class="shipping-estimate">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM3 4H1v12h1.5a3 3 0 015.65 0h3.7a3 3 0 015.65 0H19v-6.25c0-.665-.45-1.243-1.119-1.243h-2.13l-1.92-2.88A1.125 1.125 0 0012.925 5H10.5V4H3zm12.5 4.5h2.24l-1.5-2.25h-2.24l1.5 2.25z"/>
+          </svg>
+          <div>
+            <strong>Free Express Shipping</strong> &mdash; Ships tomorrow, arrives in 2-4 days.
+          </div>
+        </div>
+
+        <!-- Accordions (Description info details) -->
+        <div class="product-accordions" style="margin-top: 3rem;">
+          <div class="accordion">
+            <div class="accordion__summary">Key Ingredients</div>
+            <div class="accordion__content">
+              <p>Organic Rosehip Seed Oil, Camellia Seed Oil, Jojoba Oil, Vitamin E, Roman Chamomile Flower Oil.</p>
+            </div>
+          </div>
+          <div class="accordion">
+            <div class="accordion__summary">How to Use</div>
+            <div class="accordion__content">
+              <p>Massage 3-4 drops onto clean, damp skin morning and night. Press gently into face and neck.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sticky Add to Cart Bar -->
+<div class="sticky-atc" id="StickyATC">
+  <div class="sticky-atc__product">
+    {%- if product.featured_media != blank -%}
+      <img class="sticky-atc__image" src="{{ product.featured_media | image_url: width: 100 }}" alt="{{ product.title | escape }}">
+    {%- endif -%}
+    <div class="sticky-atc__title">{{ product.title | escape }}</div>
+  </div>
+  <div class="sticky-atc__actions">
+    <span class="product-info__price" style="margin-bottom: 0; font-size: 1.15rem; margin-right: 1.5rem;">
+      {{ product.selected_or_first_available_variant.price | default: 4900 | money }}
+    </span>
+    <button type="button" onclick="submitStickyForm()" class="button button--primary" style="padding: 0.75rem 2rem;">
+      {{ 'products.product.add_to_cart' | t }}
+    </button>
+  </div>
+</div>
+
+<script>
+  function changeProductImage(thumb, url) {
+    const main = document.getElementById('ProductMainImage');
+    if (main) main.src = url;
+    
+    // Manage active state
+    document.querySelectorAll('.product-gallery__thumb').forEach(el => {
+      el.classList.remove('product-gallery__thumb--active');
+    });
+    thumb.classList.add('product-gallery__thumb--active');
+  }
+
+  function adjustQty(amount) {
+    const input = document.getElementById('ProductQuantity');
+    if (input) {
+      let val = parseInt(input.value) + amount;
+      if (val < 1) val = 1;
+      input.value = val;
+    }
+  }
+
+  function selectVariantOption(el, position, value) {
+    // Toggle active state in UI
+    const container = el.closest('.swatches-list');
+    container.querySelectorAll('.swatch-item').forEach(item => {
+      item.classList.remove('is-selected');
+    });
+    el.classList.add('is-selected');
+
+    // In a full production store, this would look up the variant matching options 
+    // and update the input[name="id"] value.
+  }
+
+  function submitStickyForm() {
+    const form = document.getElementById('ProductForm');
+    if (form) form.dispatchEvent(new Event('submit', { cancelable: true }));
+  }
+
+  // Sticky ATC Bar visibility trigger on scroll
+  window.addEventListener('scroll', () => {
+    const sticky = document.getElementById('StickyATC');
+    if (!sticky) return;
+    if (window.scrollY > 450) {
+      sticky.classList.add('is-visible');
+    } else {
+      sticky.classList.remove('is-visible');
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Product Detail Main",
+  "settings": []
+}
+{% endschema %}

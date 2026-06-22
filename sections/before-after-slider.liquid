@@ -1,0 +1,224 @@
+{% style %}
+  .ba-container-{{ section.id }} {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .ba-slider {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--button-radius);
+    user-select: none;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.03);
+    background-color: var(--color-background-alt);
+  }
+  .ba-slider__image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ba-slider__before {
+    z-index: 2;
+    clip-path: inset(0 calc(100% - var(--ba-position, 50%)) 0 0);
+  }
+  .ba-slider__after {
+    z-index: 1;
+  }
+  
+  /* Labels overlay */
+  .ba-slider__label {
+    position: absolute;
+    bottom: 1.5rem;
+    background-color: rgba(26, 26, 26, 0.7);
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.4rem 0.8rem;
+    border-radius: 2px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .ba-slider__label--before {
+    left: 1.5rem;
+  }
+  .ba-slider__label--after {
+    right: 1.5rem;
+  }
+
+  /* Range input overlay */
+  .ba-slider__input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    z-index: 4;
+    cursor: ew-resize;
+  }
+
+  /* Slider handle line & bar indicator */
+  .ba-slider__handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--ba-position, 50%);
+    width: 2px;
+    background-color: #FFFFFF;
+    z-index: 3;
+    transform: translateX(-50%);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ba-slider__handle-button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    border: 2px solid var(--color-border);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+  }
+  .ba-slider__handle-button svg {
+    width: 16px;
+    height: 16px;
+  }
+{% endstyle %}
+
+<div class="section">
+  <div class="container ba-container-{{ section.id }}">
+    {%- if section.settings.title != blank or section.settings.subheading != blank -%}
+      <div class="text-center" style="margin-bottom: 3.5rem;">
+        {%- if section.settings.subheading != blank -%}
+          <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; color: var(--color-accent); margin-bottom: 0.75rem; display: block;">
+            {{ section.settings.subheading | escape }}
+          </span>
+        {%- endif -%}
+        {%- if section.settings.title != blank -%}
+          <h2 style="margin-bottom: 0; font-weight: 300;">{{ section.settings.title | escape }}</h2>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="ba-slider" id="BASlider-{{ section.id }}" style="--ba-position: 50%;">
+      <!-- After image (behind) -->
+      {%- if section.settings.image_after != blank -%}
+        <img class="ba-slider__image ba-slider__after"
+          src="{{ section.settings.image_after | image_url: width: 1200 }}"
+          alt="After treatment image"
+          loading="lazy"
+          width="800"
+          height="600">
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'ba-slider__image ba-slider__after' }}
+      {%- endif -%}
+      <span class="ba-slider__label ba-slider__label--after">{{ section.settings.label_after | default: 'After' }}</span>
+
+      <!-- Before image (overlay) -->
+      {%- if section.settings.image_before != blank -%}
+        <img class="ba-slider__image ba-slider__before"
+          src="{{ section.settings.image_before | image_url: width: 1200 }}"
+          alt="Before treatment image"
+          loading="lazy"
+          width="800"
+          height="600">
+      {%- else -%}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 'ba-slider__image ba-slider__before' }}
+      {%- endif -%}
+      <span class="ba-slider__label ba-slider__label--before">{{ section.settings.label_before | default: 'Before' }}</span>
+
+      <!-- Drag Input -->
+      <input type="range" min="0" max="100" value="50" class="ba-slider__input" id="BAInput-{{ section.id }}" aria-label="Before and after slider position">
+
+      <!-- Drag Line Handle indicator -->
+      <div class="ba-slider__handle" aria-hidden="true">
+        <div class="ba-slider__handle-button">
+          <svg fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+            <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z" transform="rotate(180 12 12)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('BAInput-{{ section.id }}');
+    const container = document.getElementById('BASlider-{{ section.id }}');
+    
+    if (input && container) {
+      const updateSlider = (val) => {
+        container.style.setProperty('--ba-position', val + '%');
+      };
+
+      input.addEventListener('input', (e) => {
+        updateSlider(e.target.value);
+      });
+      
+      input.addEventListener('change', (e) => {
+        updateSlider(e.target.value);
+      });
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Before & After Slider",
+  "settings": [
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Proven Results"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "See the transformation"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_before",
+      "label": "Before Image"
+    },
+    {
+      "type": "text",
+      "id": "label_before",
+      "label": "Before Label",
+      "default": "Before"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_after",
+      "label": "After Image"
+    },
+    {
+      "type": "text",
+      "id": "label_after",
+      "label": "After Label",
+      "default": "After"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Before & After Slider",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

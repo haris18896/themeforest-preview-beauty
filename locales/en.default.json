@@ -1,0 +1,76 @@
+{
+  "general": {
+    "accessibility": {
+      "skip_to_text": "Skip to content",
+      "close": "Close"
+    },
+    "cart": {
+      "title": "Your Cart",
+      "empty": "Your cart is currently empty.",
+      "continue_shopping": "Continue shopping",
+      "subtotal": "Subtotal",
+      "checkout": "Checkout",
+      "view_cart": "View Cart",
+      "add_to_cart": "Add to Cart",
+      "item_added": "Item added to cart",
+      "items_count": {
+        "one": "1 item",
+        "other": "{{ count }} items"
+      }
+    },
+    "search": {
+      "title": "Search",
+      "placeholder": "Search our store...",
+      "submit": "Submit",
+      "no_results": "No results found for \"{{ terms }}\"",
+      "results_with_count": {
+        "one": "1 result found",
+        "other": "{{ count }} results found"
+      }
+    },
+    "newsletter": {
+      "placeholder": "Your email address",
+      "button_label": "Subscribe",
+      "success": "Thanks for subscribing!"
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to Cart",
+      "sold_out": "Sold Out",
+      "unavailable": "Unavailable",
+      "quantity": "Quantity",
+      "price": {
+        "from": "From",
+        "regular_price": "Regular price",
+        "sale_price": "Sale price"
+      },
+      "reviews": {
+        "no_reviews": "No reviews yet"
+      }
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "Here's your {{ value }} gift card for {{ shop }}!",
+      "how_to_use_gift_card": "Use this code at checkout",
+      "copy_code": "Copy code",
+      "copy_code_success": "Code copied!",
+      "shop_link": "Start shopping",
+      "expired": "Expired",
+      "expiration_date": "Expires {{ expires_on }}",
+      "qr_image_alt": "QR code — scan to redeem gift card",
+      "add_to_apple_wallet": "Add to Apple Wallet"
+    }
+  },
+  "sections": {
+    "announcement_bar": {
+      "close": "Close announcement"
+    },
+    "header": {
+      "menu": "Menu",
+      "cart": "Cart",
+      "search": "Search"
+    }
+  }
+}

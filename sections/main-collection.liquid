@@ -1,0 +1,199 @@
+{% style %}
+  .collection-header {
+    text-align: center;
+    padding: 4rem 0 3rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .collection-header__title {
+    font-weight: 300;
+    margin-bottom: 0.5rem;
+  }
+  .collection-header__desc {
+    max-width: 600px;
+    margin: 0 auto;
+    color: var(--color-text-muted);
+  }
+
+  .collection-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 3rem;
+  }
+  .collection-toolbar__count {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+  .collection-toolbar__sort {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+  }
+  .collection-toolbar__select {
+    border: 1px solid var(--color-border);
+    padding: 0.4rem 1rem;
+    border-radius: var(--button-radius);
+    outline: none;
+    font-size: 0.85rem;
+    background-color: var(--color-background);
+  }
+
+  .collection-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 3rem;
+  }
+  @media (max-width: 768px) {
+    .collection-layout {
+      grid-template-columns: 1fr;
+    }
+    .collection-sidebar {
+      display: none; /* Hide filter sidebar on mobile for simplicity */
+    }
+  }
+
+  .filter-group {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .filter-group__title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+  .filter-group__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .filter-group__link {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .filter-group__checkbox {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 2px;
+    display: inline-block;
+  }
+{% endstyle %}
+
+<section class="collection-page">
+  <!-- Header -->
+  <div class="collection-header">
+    <div class="container">
+      <h1 class="collection-header__title">{{ collection.title | default: 'Shop All Products' }}</h1>
+      {%- if collection.description != blank -%}
+        <div class="collection-header__desc">{{ collection.description }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Toolbar (Sorting & Count) -->
+    <div class="collection-toolbar">
+      <div class="collection-toolbar__count">
+        {{ collection.products_count | default: 8 }} products
+      </div>
+      <div class="collection-toolbar__sort">
+        <label for="SortBy">Sort by:</label>
+        <select id="SortBy" class="collection-toolbar__select" onchange="location = this.value;">
+          <option value="?sort_by=manual">Featured</option>
+          <option value="?sort_by=best-selling">Best selling</option>
+          <option value="?sort_by=title-ascending">Alphabetically, A-Z</option>
+          <option value="?sort_by=price-ascending">Price, low to high</option>
+          <option value="?sort_by=price-descending">Price, high to low</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Layout Grid -->
+    <div class="collection-layout">
+      <!-- Sidebar Filters -->
+      <aside class="collection-sidebar" role="complementary">
+        <div class="filter-group">
+          <h3 class="filter-group__title">Availability</h3>
+          <ul class="filter-group__list">
+            <li>
+              <a href="#" class="filter-group__link">
+                <span class="filter-group__checkbox"></span> In stock
+              </a>
+            </li>
+            <li>
+              <a href="#" class="filter-group__link">
+                <span class="filter-group__checkbox"></span> Out of stock
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="filter-group">
+          <h3 class="filter-group__title">Price</h3>
+          <ul class="filter-group__list">
+            <li>
+              <a href="#" class="filter-group__link">
+                <span class="filter-group__checkbox"></span> Under $50
+              </a>
+            </li>
+            <li>
+              <a href="#" class="filter-group__link">
+                <span class="filter-group__checkbox"></span> $50 to $100
+              </a>
+            </li>
+            <li>
+              <a href="#" class="filter-group__link">
+                <span class="filter-group__checkbox"></span> Over $100
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Products Grid -->
+      <div class="collection-products product-grid">
+        {%- if collection.products.size > 0 -%}
+          {%- for product in collection.products -%}
+            {%- render 'product-card', product_card_product: product -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- comment -%} Placeholder/demo cards if collection is empty {%- endcomment -%}
+          {%- for i in (1..8) -%}
+            <div class="product-card">
+              <div class="product-card__image-container">
+                {{ 'product-' | append: i | placeholder_svg_tag: 'product-card__image' }}
+              </div>
+              <div class="product-card__info">
+                <div class="product-card__vendor">Pure Ritual</div>
+                <h3 class="product-card__title"><a href="#">Skincare Product {{ i }}</a></h3>
+                <div class="product-card__rating" style="display: flex; gap: 2px; color: var(--color-sale-badge); margin-bottom: 0.5rem; font-size: 0.8rem;">
+                  <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                </div>
+                <div class="product-card__price">$49.00</div>
+              </div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection Grid Main",
+  "settings": []
+}
+{% endschema %}

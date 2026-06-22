@@ -1,0 +1,67 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-banner",
+      "settings": {
+        "text_color_theme": "dark",
+        "subheading": "PURE RITUAL SKINCARE",
+        "heading": "Honest products made for mindful rituals",
+        "text": "Nourish your skin with botanical, vegan concentrates harvested in harmony with nature.",
+        "btn1_label": "Shop Best Sellers",
+        "btn2_label": "Our Story"
+      }
+    },
+    "badges": {
+      "type": "trust-badges",
+      "settings": {}
+    },
+    "story": {
+      "type": "brand-story",
+      "settings": {
+        "tagline": "Nature Meets Science",
+        "heading": "Formulated for absolute skin clarity",
+        "text": "<p>We believe skincare is a grounding ritual. Our products are engineered using botanical concentrates and certified active vitamins to feed your skin barrier exactly what it needs.</p>",
+        "button_label": "Read Our Ingredients"
+      }
+    },
+    "collections": {
+      "type": "featured-collections",
+      "settings": {
+        "subheading": "Shop by Category",
+        "title": "Explore our collections",
+        "columns_desktop": 3
+      }
+    },
+    "products": {
+      "type": "featured-products",
+      "settings": {
+        "subheading": "Curated selection",
+        "title": "Best Sellers",
+        "products_to_show": 4,
+        "columns_desktop": 4
+      }
+    },
+    "slider": {
+      "type": "before-after-slider",
+      "settings": {
+        "subheading": "Proven Results",
+        "title": "See the transformation",
+        "label_before": "Before",
+        "label_after": "After"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "badges",
+    "story",
+    "collections",
+    "products",
+    "slider",
+    "testimonials"
+  ]
+}

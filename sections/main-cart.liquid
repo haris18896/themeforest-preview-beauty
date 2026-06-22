@@ -1,0 +1,168 @@
+{% style %}
+  .cart-page {
+    padding-top: 4rem;
+    padding-bottom: 6rem;
+  }
+  .cart-page__title {
+    font-weight: 300;
+    margin-bottom: 3rem;
+  }
+  .cart-page__grid {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr;
+    gap: 4rem;
+  }
+  @media (max-width: 990px) {
+    .cart-page__grid {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+  }
+  .cart-table__header {
+    display: grid;
+    grid-template-columns: 3fr 1fr 1fr;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .cart-item {
+    display: grid;
+    grid-template-columns: 3fr 1fr 1fr;
+    align-items: center;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cart-item__product {
+    display: flex;
+    gap: 1.5rem;
+  }
+  .cart-item__image {
+    width: 100px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background-color: var(--color-background-alt);
+    border-radius: var(--button-radius);
+  }
+  .cart-item__title {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+  }
+  .cart-item__options {
+    list-style: none;
+    padding: 0;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+  
+  .cart-summary {
+    background-color: var(--color-background-alt);
+    padding: 2rem;
+    border-radius: var(--button-radius);
+    height: fit-content;
+  }
+  .cart-summary__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+  .cart-summary__row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cart-summary__total {
+    font-weight: 600;
+    font-size: 1.2rem;
+    border: none;
+  }
+{% endstyle %}
+
+<section class="cart-page">
+  <div class="container">
+    <h1 class="cart-page__title">{{ 'general.cart.title' | t }}</h1>
+
+    {%- if cart.item_count == 0 -%}
+      <div style="text-align: center; padding: 5rem 0;">
+        <p style="font-size: 1.15rem; color: var(--color-text-muted); margin-bottom: 2rem;">{{ 'general.cart.empty' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="button button--primary">
+          {{ 'general.cart.continue_shopping' | t }}
+        </a>
+      </div>
+    {%- else -%}
+      <form action="{{ routes.cart_url }}" method="post" class="cart-page__grid">
+        <!-- Cart Items Table -->
+        <div class="cart-items">
+          <div class="cart-table__header">
+            <span>Product</span>
+            <span>Quantity</span>
+            <span style="text-align: right;">Total</span>
+          </div>
+
+          {%- for item in cart.items -%}
+            <div class="cart-item">
+              <div class="cart-item__product">
+                {%- if item.image != blank -%}
+                  <img class="cart-item__image" src="{{ item.image | image_url: width: 200 }}" alt="{{ item.title | escape }}">
+                {%- endif -%}
+                <div>
+                  <h3 class="cart-item__title"><a href="{{ item.url }}">{{ item.product.title }}</a></h3>
+                  {%- unless item.product.has_only_default_variant -%}
+                    <ul class="cart-item__options">
+                      {%- for option in item.options_with_values -%}
+                        <li>{{ option.name }}: {{ option.value }}</li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- endunless -%}
+                  <a href="{{ item.url_to_remove }}" style="font-size: 0.8rem; text-decoration: underline; color: var(--color-sale-badge); margin-top: 0.5rem; display: inline-block;">Remove</a>
+                </div>
+              </div>
+
+              <!-- Quantity Selector -->
+              <div class="quantity-selector">
+                <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | minus: 1 }}" class="button" style="padding: 0 10px;">-</a>
+                <input type="number" value="{{ item.quantity }}" readOnly style="width: 40px; text-align: center;">
+                <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | plus: 1 }}" class="button" style="padding: 0 10px;">+</a>
+              </div>
+
+              <!-- Item Total Price -->
+              <div style="text-align: right; font-weight: 500;">
+                {{ item.final_line_price | money }}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <!-- Cart Summary Drawer Box -->
+        <div class="cart-summary">
+          <h2 class="cart-summary__title">Order Summary</h2>
+          <div class="cart-summary__row">
+            <span>Subtotal</span>
+            <span>{{ cart.total_price | money }}</span>
+          </div>
+          <div class="cart-summary__row cart-summary__total">
+            <span>Total</span>
+            <span>{{ cart.total_price | money }}</span>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 2rem;">Shipping and taxes computed at checkout.</p>
+          <button type="submit" name="checkout" class="button button--primary button--full-width" style="padding: 1rem;">
+            {{ 'general.cart.checkout' | t }}
+          </button>
+        </div>
+      </form>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Cart Page Main",
+  "settings": []
+}
+{% endschema %}

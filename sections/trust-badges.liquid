@@ -1,0 +1,150 @@
+{% style %}
+  .trust-badges-{{ section.id }} {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+    background-color: var(--color-background);
+  }
+  .trust-badges__grid {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+  .trust-badge-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1 1 200px;
+    max-width: 280px;
+  }
+  @media (max-width: 768px) {
+    .trust-badges__grid {
+      justify-content: flex-start;
+    }
+    .trust-badge-item {
+      flex: 1 1 150px;
+    }
+  }
+  .trust-badge-item__icon {
+    width: 32px;
+    height: 32px;
+    color: var(--color-accent);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .trust-badge-item__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+  .trust-badge-item__title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text);
+    margin-bottom: 0.25rem;
+  }
+  .trust-badge-item__desc {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0;
+  }
+{% endstyle %}
+
+<div class="trust-badges-{{ section.id }}">
+  <div class="container">
+    <div class="trust-badges__grid">
+      {%- for block in section.blocks -%}
+        <div class="trust-badge-item" {{ block.shopify_attributes }}>
+          <div class="trust-badge-item__icon">
+            {%- case block.settings.icon -%}
+              {%- when 'leaf' -%}
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18M5 5l14 14M19 5L5 14.5"/>
+                </svg>
+              {%- when 'heart' -%}
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
+                </svg>
+              {%- when 'shield' -%}
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                </svg>
+              {%- when 'truck' -%}
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM18.75 18.75a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM4.5 16.5h15M15 8.25v8.25m-6-8.25V4.5H4.5v12M15 8.25h4.5a3 3 0 013 3v5.25"/>
+                </svg>
+              {%- when 'droplet' -%}
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.105-7.5 12-7.5 12s-7.5-4.895-7.5-12a7.5 7.5 0 1115 0z"/>
+                </svg>
+            {%- endcase -%}
+          </div>
+          
+          <div class="trust-badge-item__content">
+            <h4 class="trust-badge-item__title">{{ block.settings.title | escape }}</h4>
+            {%- if block.settings.text != blank -%}
+              <p class="trust-badge-item__desc">{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Trust Badges Bar",
+  "max_blocks": 4,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge Item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "leaf", "label": "Leaf (Organic)" },
+            { "value": "heart", "label": "Heart (Cruelty Free)" },
+            { "value": "shield", "label": "Shield (Dermatologist Tested)" },
+            { "value": "truck", "label": "Truck (Free Shipping)" },
+            { "value": "droplet", "label": "Droplet (Hydrating)" }
+          ],
+          "default": "leaf"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "100% Organic"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Description",
+          "default": "Certified clean ingredients"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust Badges Bar",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "leaf", "title": "Vegan & Clean", "text": "Cruelty-free botanical formulas" } },
+        { "type": "badge", "settings": { "icon": "shield", "title": "Dermatologist Tested", "text": "Formulated for sensitive skin" } },
+        { "type": "badge", "settings": { "icon": "heart", "title": "Sustainably Sourced", "text": "Carbon-neutral processing" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
