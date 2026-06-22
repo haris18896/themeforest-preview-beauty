@@ -114,6 +114,9 @@
       "menu": "Menu",
       "cart": "Cart",
       "search": "Search"
+    },
+    "featured_products": {
+      "view_product": "View Product"
     }
   }
 }

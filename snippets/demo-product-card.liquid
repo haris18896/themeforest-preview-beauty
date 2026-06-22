@@ -1,0 +1,116 @@
+{% comment %}
+  Premium demo product card — uses theme assets for reliable images.
+  Accepts: block (required), animation_index (optional)
+{% endcomment %}
+
+{%- liquid
+  assign badge = block.settings.badge
+  assign preset = block.settings.image_preset | default: 'serum'
+
+  if block.settings.image != blank
+    assign primary_image = block.settings.image | image_url: width: 900
+    assign primary_alt = block.settings.image.alt | default: block.settings.title
+  else
+    case preset
+      when 'cream'
+        assign primary_image = 'product-demo-cream.jpg' | asset_url
+        assign hover_src = 'product-demo-cream-hover.jpg' | asset_url
+      when 'cleanser'
+        assign primary_image = 'product-demo-cleanser.jpg' | asset_url
+        assign hover_src = 'product-demo-cleanser-hover.jpg' | asset_url
+      when 'oil'
+        assign primary_image = 'product-demo-oil.jpg' | asset_url
+        assign hover_src = 'product-demo-oil-hover.jpg' | asset_url
+      else
+        assign primary_image = 'product-demo-serum.jpg' | asset_url
+        assign hover_src = 'product-demo-serum-hover.jpg' | asset_url
+    endcase
+    assign primary_alt = block.settings.title
+  endif
+
+  if block.settings.image_hover != blank
+    assign hover_src = block.settings.image_hover | image_url: width: 900
+  endif
+-%}
+
+<article class="product-card product-card--premium reveal reveal--scale" {{ block.shopify_attributes }}{% if animation_index != blank %} style="transition-delay: {{ animation_index | times: 100 }}ms"{% endif %}>
+  <div class="product-card__media">
+    {%- unless badge == 'none' or badge == blank -%}
+      <div class="product-card__badges">
+        {%- case badge -%}
+          {%- when 'sale' -%}
+            <span class="product-card__badge product-card__badge--sale">{{ 'products.product.price.sale_price' | t }}</span>
+          {%- when 'new' -%}
+            <span class="product-card__badge product-card__badge--new">New</span>
+          {%- when 'bestseller' -%}
+            <span class="product-card__badge product-card__badge--bestseller">Bestseller</span>
+        {%- endcase -%}
+      </div>
+    {%- endunless -%}
+
+    <a href="{{ block.settings.link | default: routes.all_products_collection_url }}" class="product-card__image-link" aria-label="View {{ block.settings.title | escape }}">
+      <div class="product-card__image-frame">
+        <img class="product-card__image product-card__image--contain"
+          src="{{ primary_image }}"
+          alt="{{ primary_alt | escape }}"
+          loading="lazy"
+          width="480"
+          height="600">
+        {%- if hover_src != blank -%}
+          <img class="product-card__image product-card__image--hover product-card__image--contain"
+            src="{{ hover_src }}"
+            alt=""
+            loading="lazy"
+            width="480"
+            height="600"
+            aria-hidden="true">
+        {%- endif -%}
+      </div>
+    </a>
+
+    <div class="product-card__quick-add">
+      <a href="{{ block.settings.link | default: routes.all_products_collection_url }}" class="button button--primary button--compact">
+        {{ 'sections.featured_products.view_product' | t }}
+      </a>
+    </div>
+  </div>
+
+  <div class="product-card__info product-card__info--premium">
+    <div class="product-card__info-row">
+      <div class="product-card__info-main">
+        {%- if block.settings.vendor != blank -%}
+          <span class="product-card__vendor">{{ block.settings.vendor | escape }}</span>
+        {%- endif -%}
+        <h3 class="product-card__title">
+          <a href="{{ block.settings.link | default: routes.all_products_collection_url }}">{{ block.settings.title | escape }}</a>
+        </h3>
+      </div>
+      <div class="product-card__price product-card__price--inline">
+        {%- if block.settings.compare_price != blank -%}
+          <del>{{ block.settings.compare_price }}</del>
+          <ins>{{ block.settings.price }}</ins>
+        {%- else -%}
+          <span>{{ block.settings.price }}</span>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if block.settings.show_rating or block.settings.show_swatches -%}
+      <div class="product-card__meta">
+        {%- if block.settings.show_rating -%}
+          <div class="product-card__rating" aria-label="5 out of 5 stars">
+            <span class="product-card__stars" aria-hidden="true">★★★★★</span>
+            <span class="product-card__rating-count">{{ block.settings.review_count | default: 24 }} reviews</span>
+          </div>
+        {%- endif -%}
+        {%- if block.settings.show_swatches -%}
+          <div class="product-card__swatches" aria-hidden="true">
+            <span class="product-card__swatch" style="--swatch:#e8d5c4" title="Natural"></span>
+            <span class="product-card__swatch" style="--swatch:#c9a99a" title="Rose"></span>
+            <span class="product-card__swatch" style="--swatch:#87a878" title="Botanical"></span>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>
