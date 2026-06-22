@@ -109,19 +109,3 @@
   </div>
 </div>
 
-<script>
-  function toggleSearchModal(open) {
-    const modal = document.getElementById('SearchModal');
-    if (!modal) return;
-    if (open) {
-      modal.classList.add('is-active');
-      document.body.style.overflow = 'hidden';
-      setTimeout(() => {
-        modal.querySelector('.search-form__input').focus();
-      }, 100);
-    } else {
-      modal.classList.remove('is-active');
-      document.body.style.overflow = '';
-    }
-  }
-</script>

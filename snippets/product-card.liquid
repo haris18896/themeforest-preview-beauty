@@ -1,85 +1,102 @@
 {% comment %}
-    Renders a premium product card.
-    Accepts:
-    - product_card_product: {Object} Product object (required)
+  Premium product card with hover quick-add, badges, and color swatches.
+  Accepts: product_card_product (required)
 {% endcomment %}
 
-{%- assign primary_image = product_card_product.featured_media.preview_image -%}
-{%- assign hover_image = product_card_product.media[1].preview_image -%}
+{%- liquid
+  assign product = product_card_product
+  assign primary_image = product.featured_media.preview_image
+  assign hover_image = product.media[1].preview_image
+  assign is_new = false
+  assign created_date = product.created_at | date: '%s'
+  assign now_date = 'now' | date: '%s'
+  assign days_old = now_date | minus: created_date | divided_by: 86400
+  if days_old < 30
+    assign is_new = true
+  endif
+-%}
 
-<div class="product-card">
-  <!-- Badges -->
-  {%- if product_card_product.compare_at_price > product_card_product.price and product_card_product.available -%}
-    <span class="product-card__badge">{{ 'products.product.price.sale_price' | t }}</span>
-  {%- elsif product_card_product.available == false -%}
-    <span class="product-card__badge" style="background-color: var(--color-border); color: var(--color-text);">
-      {{ 'products.product.sold_out' | t }}
-    </span>
-  {%- endif -%}
-
-  <!-- Image Media -->
+<div class="product-card reveal reveal--scale">
   <div class="product-card__image-container">
-    <a href="{{ product_card_product.url }}" class="product-card__image-link" aria-label="View {{ product_card_product.title | escape }}">
+  <div class="product-card__badges">
+    {%- if product.compare_at_price > product.price and product.available -%}
+      <span class="product-card__badge">{{ 'products.product.price.sale_price' | t }}</span>
+    {%- elsif is_new -%}
+      <span class="product-card__badge product-card__badge--new">New</span>
+    {%- elsif product.available == false -%}
+      <span class="product-card__badge product-card__badge--sold-out">{{ 'products.product.sold_out' | t }}</span>
+    {%- endif -%}
+  </div>
+
+    <a href="{{ product.url }}" class="product-card__image-link" aria-label="View {{ product.title | escape }}">
       {%- if primary_image != blank -%}
         <img class="product-card__image"
           src="{{ primary_image | image_url: width: 600 }}"
-          alt="{{ primary_image.alt | default: product_card_product.title | escape }}"
+          alt="{{ primary_image.alt | default: product.title | escape }}"
           loading="lazy"
           width="480"
-          height="{{ 480 | divided_by: primary_image.aspect_ratio | round }}">
-
+          height="600">
         {%- if hover_image != blank -%}
           <img class="product-card__image product-card__image--hover"
             src="{{ hover_image | image_url: width: 600 }}"
-            alt="{{ hover_image.alt | default: product_card_product.title | escape }}"
+            alt="{{ hover_image.alt | default: product.title | escape }}"
             loading="lazy"
             width="480"
-            height="{{ 480 | divided_by: hover_image.aspect_ratio | round }}">
+            height="600">
         {%- endif -%}
       {%- else -%}
-        {{ 'product-1' | placeholder_svg_tag: 'product-card__image' }}
+        <img class="product-card__image"
+          src="https://images.unsplash.com/photo-1570194065650-d99fb4b38c74?w=800&h=1000&fit=crop"
+          alt="Skincare product placeholder — {{ product.title | escape }}"
+          loading="lazy"
+          width="480"
+          height="600">
       {%- endif -%}
     </a>
+
+    {%- if product.available -%}
+      <div class="product-card__quick-add">
+        {%- form 'product', product, class: 'product-card__form' -%}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="button">
+            {{ 'products.product.add_to_cart' | t }}
+          </button>
+        {%- endform -%}
+      </div>
+    {%- endif -%}
   </div>
 
-  <!-- Product Info Details -->
   <div class="product-card__info">
-    {%- if product_card_product.vendor != blank -%}
-      <div class="product-card__vendor">{{ product_card_product.vendor }}</div>
+    {%- if product.vendor != blank -%}
+      <div class="product-card__vendor">{{ product.vendor }}</div>
     {%- endif -%}
 
     <h3 class="product-card__title">
-      <a href="{{ product_card_product.url }}">{{ product_card_product.title | escape }}</a>
+      <a href="{{ product.url }}">{{ product.title | escape }}</a>
     </h3>
 
-    <!-- Rating Placeholder (ThemeForest requirement for wellness stores) -->
-    <div class="product-card__rating" style="display: flex; gap: 2px; color: var(--color-sale-badge); margin-bottom: 0.5rem; font-size: 0.8rem;">
-      <span>★</span><span>★</span><span>★</span><span>★</span><span style="opacity: 0.4;">★</span>
-      <span style="color: var(--color-text-muted); font-size: 0.75rem; margin-left: 0.25rem;">(18)</span>
+    {%- assign color_option = product.options_by_name['Color'] | default: product.options_by_name['Colour'] -%}
+    {%- if color_option and color_option.values.size > 0 -%}
+      <div class="product-card__swatches" aria-hidden="true">
+        {%- for value in color_option.values limit: 4 -%}
+          <span class="product-card__swatch" style="background-color: {{ value | downcase | replace: ' ', '' }};" title="{{ value }}"></span>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="product-card__rating" aria-label="5 out of 5 stars">
+      <span>★★★★★</span>
+      <span class="product-card__rating-count">(24)</span>
     </div>
 
     <div class="product-card__price">
-      {%- if product_card_product.compare_at_price > product_card_product.price -%}
-        <del>{{ product_card_product.compare_at_price | money }}</del>
-        <ins style="color: var(--color-accent); text-decoration: none;">{{ product_card_product.price | money }}</ins>
+      {%- if product.compare_at_price > product.price -%}
+        <del>{{ product.compare_at_price | money }}</del>
+        <ins style="color:var(--color-accent);text-decoration:none">{{ product.price | money }}</ins>
       {%- else -%}
-        {{ product_card_product.price | default: 4900 | money }}
+        {{ product.price | money }}
       {%- endif -%}
     </div>
-
-    <!-- Quick ATC Form (OS 2.0 Feature) -->
-    {%- if product_card_product.available -%}
-      {%- form 'product', product_card_product, class: 'product-card__form', style: 'margin-top: 1rem;' -%}
-        <input type="hidden" name="id" value="{{ product_card_product.first_available_variant.id }}">
-        <input type="hidden" name="quantity" value="1">
-        <button type="submit" class="button button--secondary button--full-width" style="padding: 0.6rem 1rem; font-size: 0.8rem;">
-          {{ 'products.product.add_to_cart' | t }}
-        </button>
-      {%- endform -%}
-    {%- else -%}
-      <button class="button button--secondary button--full-width" style="padding: 0.6rem 1rem; font-size: 0.8rem; margin-top: 1rem; opacity: 0.5; cursor: not-allowed;" disabled>
-        {{ 'products.product.sold_out' | t }}
-      </button>
-    {%- endif -%}
   </div>
 </div>

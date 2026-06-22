@@ -1,195 +1,285 @@
 {% style %}
-  .collection-header {
-    text-align: center;
-    padding: 4rem 0 3rem;
-    border-bottom: 1px solid var(--color-border);
+  .collection-hero {
+    position: relative;
+    min-height: 42vh;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
   }
-  .collection-header__title {
+  .collection-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .collection-hero__bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .collection-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 60%);
+    z-index: 2;
+  }
+  .collection-hero__content {
+    position: relative;
+    z-index: 3;
+    color: #fff;
+    padding-block: var(--space-16);
+    width: 100%;
+  }
+  .collection-hero__title {
     font-weight: 300;
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--space-3);
+    color: #fff;
   }
-  .collection-header__desc {
-    max-width: 600px;
-    margin: 0 auto;
-    color: var(--color-text-muted);
+  .collection-hero__desc {
+    max-width: 560px;
+    color: rgba(255,255,255,0.82);
+    font-size: 1.05rem;
   }
-
   .collection-toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1.5rem 0;
+    padding: var(--space-6) 0;
     border-bottom: 1px solid var(--color-border);
-    margin-bottom: 3rem;
+    margin-bottom: var(--space-10);
+    gap: var(--space-4);
+    flex-wrap: wrap;
   }
-  .collection-toolbar__count {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
+  .collection-toolbar__left { display: flex; align-items: center; gap: var(--space-4); }
+  .collection-toolbar__count { font-size: 0.85rem; color: var(--color-text-muted); }
+  .collection-toolbar__filter-btn {
+    display: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--button-radius);
   }
-  .collection-toolbar__sort {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 0.85rem;
+  @media (max-width: 768px) {
+    .collection-toolbar__filter-btn { display: inline-flex; }
+    .collection-sidebar { display: none; }
   }
   .collection-toolbar__select {
     border: 1px solid var(--color-border);
-    padding: 0.4rem 1rem;
+    padding: 0.5rem 1rem;
     border-radius: var(--button-radius);
-    outline: none;
     font-size: 0.85rem;
-    background-color: var(--color-background);
+    background: var(--color-background);
   }
-
   .collection-layout {
     display: grid;
-    grid-template-columns: 240px 1fr;
-    gap: 3rem;
+    grid-template-columns: 260px 1fr;
+    gap: var(--space-10);
   }
   @media (max-width: 768px) {
-    .collection-layout {
-      grid-template-columns: 1fr;
-    }
-    .collection-sidebar {
-      display: none; /* Hide filter sidebar on mobile for simplicity */
-    }
+    .collection-layout { grid-template-columns: 1fr; }
   }
-
   .filter-group {
     border-bottom: 1px solid var(--color-border);
-    padding-bottom: 1.5rem;
-    margin-bottom: 1.5rem;
+    padding-bottom: var(--space-6);
+    margin-bottom: var(--space-6);
   }
   .filter-group__title {
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 1rem;
+    letter-spacing: 0.08em;
+    margin-bottom: var(--space-4);
   }
-  .filter-group__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
+  .filter-group__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
   .filter-group__link {
     font-size: 0.9rem;
     color: var(--color-text-muted);
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-3);
+    transition: color 0.2s ease;
   }
+  .filter-group__link:hover,
+  .filter-group__link.is-active { color: var(--color-text); font-weight: 500; }
   .filter-group__checkbox {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     border: 1px solid var(--color-border);
-    border-radius: 2px;
-    display: inline-block;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .filter-group__link.is-active .filter-group__checkbox {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .filter-group__link.is-active .filter-group__checkbox::after {
+    content: '✓';
+    color: #fff;
+    font-size: 0.65rem;
+  }
+  .filter-drawer__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-8);
   }
 {% endstyle %}
 
+{%- paginate collection.products by 12 -%}
+
 <section class="collection-page">
-  <!-- Header -->
-  <div class="collection-header">
-    <div class="container">
-      <h1 class="collection-header__title">{{ collection.title | default: 'Shop All Products' }}</h1>
+  <div class="collection-hero reveal">
+    <div class="collection-hero__bg">
+      {%- if collection.image != blank -%}
+        <img
+          src="{{ collection.image | image_url: width: 1600 }}"
+          alt="{{ collection.title | escape }} collection banner"
+          width="1600"
+          height="600"
+          loading="eager">
+      {%- else -%}
+        <img
+          src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=1600&h=600&fit=crop"
+          alt="{{ collection.title | default: 'Shop' | escape }} — skincare collection banner"
+          width="1600"
+          height="600"
+          loading="eager">
+      {%- endif -%}
+    </div>
+    <div class="collection-hero__overlay"></div>
+    <div class="container collection-hero__content">
+      <h1 class="collection-hero__title">{{ collection.title | default: 'Shop All Products' }}</h1>
       {%- if collection.description != blank -%}
-        <div class="collection-header__desc">{{ collection.description }}</div>
+        <div class="collection-hero__desc">{{ collection.description }}</div>
       {%- endif -%}
     </div>
   </div>
 
   <div class="container">
-    <!-- Toolbar (Sorting & Count) -->
     <div class="collection-toolbar">
-      <div class="collection-toolbar__count">
-        {{ collection.products_count | default: 8 }} products
+      <div class="collection-toolbar__left">
+        <button type="button" class="collection-toolbar__filter-btn" onclick="toggleFilterDrawer(true)">
+          {{ 'collections.filters.title' | t | default: 'Filter' }}
+        </button>
+        <span class="collection-toolbar__count">{{ collection.products_count }} {{ 'collections.general.products' | t | default: 'products' }}</span>
       </div>
       <div class="collection-toolbar__sort">
-        <label for="SortBy">Sort by:</label>
-        <select id="SortBy" class="collection-toolbar__select" onchange="location = this.value;">
-          <option value="?sort_by=manual">Featured</option>
-          <option value="?sort_by=best-selling">Best selling</option>
-          <option value="?sort_by=title-ascending">Alphabetically, A-Z</option>
-          <option value="?sort_by=price-ascending">Price, low to high</option>
-          <option value="?sort_by=price-descending">Price, high to low</option>
+        <label for="SortBy">{{ 'collections.sorting.title' | t | default: 'Sort by' }}:</label>
+        <select id="SortBy" class="collection-toolbar__select" onchange="window.location.href=this.value">
+          {%- for option in collection.sort_options -%}
+            <option value="{{ collection.url }}?sort_by={{ option.value }}"{% if collection.sort_by == option.value %} selected{% endif %}>
+              {{ option.name }}
+            </option>
+          {%- endfor -%}
         </select>
       </div>
     </div>
 
-    <!-- Layout Grid -->
     <div class="collection-layout">
-      <!-- Sidebar Filters -->
       <aside class="collection-sidebar" role="complementary">
-        <div class="filter-group">
-          <h3 class="filter-group__title">Availability</h3>
-          <ul class="filter-group__list">
-            <li>
-              <a href="#" class="filter-group__link">
-                <span class="filter-group__checkbox"></span> In stock
-              </a>
-            </li>
-            <li>
-              <a href="#" class="filter-group__link">
-                <span class="filter-group__checkbox"></span> Out of stock
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="filter-group">
-          <h3 class="filter-group__title">Price</h3>
-          <ul class="filter-group__list">
-            <li>
-              <a href="#" class="filter-group__link">
-                <span class="filter-group__checkbox"></span> Under $50
-              </a>
-            </li>
-            <li>
-              <a href="#" class="filter-group__link">
-                <span class="filter-group__checkbox"></span> $50 to $100
-              </a>
-            </li>
-            <li>
-              <a href="#" class="filter-group__link">
-                <span class="filter-group__checkbox"></span> Over $100
-              </a>
-            </li>
-          </ul>
-        </div>
-      </aside>
-
-      <!-- Products Grid -->
-      <div class="collection-products product-grid">
-        {%- if collection.products.size > 0 -%}
-          {%- for product in collection.products -%}
-            {%- render 'product-card', product_card_product: product -%}
-          {%- endfor -%}
-        {%- else -%}
-          {%- comment -%} Placeholder/demo cards if collection is empty {%- endcomment -%}
-          {%- for i in (1..8) -%}
-            <div class="product-card">
-              <div class="product-card__image-container">
-                {{ 'product-' | append: i | placeholder_svg_tag: 'product-card__image' }}
-              </div>
-              <div class="product-card__info">
-                <div class="product-card__vendor">Pure Ritual</div>
-                <h3 class="product-card__title"><a href="#">Skincare Product {{ i }}</a></h3>
-                <div class="product-card__rating" style="display: flex; gap: 2px; color: var(--color-sale-badge); margin-bottom: 0.5rem; font-size: 0.8rem;">
-                  <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-                </div>
-                <div class="product-card__price">$49.00</div>
-              </div>
+        {%- if collection.filters.size > 0 -%}
+          {%- for filter in collection.filters -%}
+            <div class="filter-group">
+              <h3 class="filter-group__title">{{ filter.label }}</h3>
+              <ul class="filter-group__list">
+                {%- for value in filter.values -%}
+                  <li>
+                    <a href="{{ value.url_to_add | default: value.url_to_remove }}"
+                      class="filter-group__link{% if value.active %} is-active{% endif %}{% if value.count == 0 and value.active == false %} filter-group__link--disabled{% endif %}">
+                      <span class="filter-group__checkbox"></span>
+                      {{ value.label }} ({{ value.count }})
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
             </div>
           {%- endfor -%}
+        {%- else -%}
+          <div class="filter-group">
+            <h3 class="filter-group__title">{{ 'collections.filters.availability' | t | default: 'Availability' }}</h3>
+            <ul class="filter-group__list">
+              <li><span class="filter-group__link"><span class="filter-group__checkbox"></span> In stock</span></li>
+              <li><span class="filter-group__link"><span class="filter-group__checkbox"></span> On sale</span></li>
+            </ul>
+          </div>
+        {%- endif -%}
+      </aside>
+
+      <div>
+        <div class="collection-products product-grid">
+          {%- if collection.products.size > 0 -%}
+            {%- for product in collection.products -%}
+              {%- render 'product-card', product_card_product: product -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- for i in (1..8) -%}
+              <div class="product-card reveal">
+                <div class="product-card__image-container">
+                  <img class="product-card__image"
+                    src="https://images.unsplash.com/photo-1570194065650-d99fb4b38c74?w=800&h=1000&fit=crop&sat=-20&hue=90"
+                    alt="Skincare product placeholder {{ i }}"
+                    loading="lazy"
+                    width="480"
+                    height="600">
+                </div>
+                <div class="product-card__info">
+                  <div class="product-card__vendor">Pure Ritual</div>
+                  <h3 class="product-card__title"><a href="#">Skincare Product {{ i }}</a></h3>
+                  <div class="product-card__price">$49.00</div>
+                </div>
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+
+        {%- if paginate.next -%}
+          <div class="load-more">
+            <button type="button" id="LoadMoreBtn" class="button button--secondary" data-next-url="{{ paginate.next.url }}">
+              {{ 'collections.general.load_more' | t | default: 'Load More' }}
+            </button>
+          </div>
         {%- endif -%}
       </div>
     </div>
   </div>
 </section>
+
+<!-- Mobile Filter Drawer -->
+<div id="FilterDrawer" class="filter-drawer" role="dialog" aria-modal="true" aria-label="Filters">
+  <div class="filter-drawer__overlay" onclick="toggleFilterDrawer(false)"></div>
+  <div class="filter-drawer__panel">
+    <div class="filter-drawer__header">
+      <h3>{{ 'collections.filters.title' | t | default: 'Filter' }}</h3>
+      <button type="button" onclick="toggleFilterDrawer(false)" aria-label="Close filters">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2L2 14M2 2l12 12" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    {%- if collection.filters.size > 0 -%}
+      {%- for filter in collection.filters -%}
+        <div class="filter-group">
+          <h3 class="filter-group__title">{{ filter.label }}</h3>
+          <ul class="filter-group__list">
+            {%- for value in filter.values -%}
+              <li>
+                <a href="{{ value.url_to_add | default: value.url_to_remove }}" class="filter-group__link{% if value.active %} is-active{% endif %}">
+                  <span class="filter-group__checkbox"></span>
+                  {{ value.label }} ({{ value.count }})
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{%- endpaginate -%}
 
 {% schema %}
 {

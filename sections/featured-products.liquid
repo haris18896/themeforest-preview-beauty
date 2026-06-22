@@ -2,56 +2,51 @@
   .featured-products-{{ section.id }} {
     display: grid;
     grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
-    gap: 2rem;
+    gap: var(--space-8);
   }
   @media (max-width: 990px) {
-    .featured-products-{{ section.id }} {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    .featured-products-{{ section.id }} { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 576px) {
-    .featured-products-{{ section.id }} {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
+    .featured-products-{{ section.id }} { grid-template-columns: 1fr; gap: var(--space-6); }
   }
 {% endstyle %}
 
 <div class="section">
   <div class="container">
     {%- if section.settings.title != blank or section.settings.subheading != blank -%}
-      <div class="text-center" style="margin-bottom: 3.5rem;">
+      <div class="section-header section-header--center reveal">
         {%- if section.settings.subheading != blank -%}
-          <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; color: var(--color-accent); margin-bottom: 0.75rem; display: block;">
-            {{ section.settings.subheading | escape }}
-          </span>
+          <span class="section-header__eyebrow">{{ section.settings.subheading | escape }}</span>
         {%- endif -%}
         {%- if section.settings.title != blank -%}
-          <h2 style="margin-bottom: 0; font-weight: 300;">{{ section.settings.title | escape }}</h2>
+          <h2 class="section-header__title">{{ section.settings.title | escape }}</h2>
         {%- endif -%}
       </div>
     {%- endif -%}
 
     <div class="featured-products-{{ section.id }} product-grid">
       {%- assign collection = collections[section.settings.collection] -%}
-      
+
       {%- if collection != blank and collection.all_products_count > 0 -%}
         {%- for product in collection.products limit: section.settings.products_to_show -%}
           {%- render 'product-card', product_card_product: product -%}
         {%- endfor -%}
       {%- else -%}
-        {%- comment -%} Onboarding / Placeholder state if collection is empty {%- endcomment -%}
         {%- for i in (1..section.settings.products_to_show) -%}
-          <div class="product-card">
+          <div class="product-card reveal reveal--scale">
             <div class="product-card__image-container">
-              {{ 'product-' | append: i | placeholder_svg_tag: 'product-card__image' }}
+              <img class="product-card__image"
+                src="https://images.unsplash.com/photo-1570194065650-d99fb4b38c74?w=800&h=1000&fit=crop&sat=-{{ i | times: 10 }}"
+                alt="Skincare product placeholder {{ i }}"
+                loading="lazy"
+                width="480"
+                height="600">
             </div>
             <div class="product-card__info">
               <div class="product-card__vendor">Pure Ritual</div>
               <h3 class="product-card__title"><a href="#">Example Product {{ i }}</a></h3>
-              <div class="product-card__rating" style="display: flex; gap: 2px; color: var(--color-sale-badge); margin-bottom: 0.5rem; font-size: 0.8rem;">
-                <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-              </div>
+              <div class="product-card__rating"><span>★★★★★</span><span class="product-card__rating-count">(24)</span></div>
               <div class="product-card__price">$49.00</div>
             </div>
           </div>
@@ -65,47 +60,12 @@
 {
   "name": "Featured Products",
   "settings": [
-    {
-      "type": "text",
-      "id": "subheading",
-      "label": "Subheading",
-      "default": "Curated selection"
-    },
-    {
-      "type": "text",
-      "id": "title",
-      "label": "Heading",
-      "default": "Best Sellers"
-    },
-    {
-      "type": "collection",
-      "id": "collection",
-      "label": "Collection"
-    },
-    {
-      "type": "range",
-      "id": "products_to_show",
-      "min": 2,
-      "max": 8,
-      "step": 1,
-      "label": "Products to Show",
-      "default": 4
-    },
-    {
-      "type": "range",
-      "id": "columns_desktop",
-      "min": 2,
-      "max": 4,
-      "step": 1,
-      "label": "Columns on Desktop",
-      "default": 4
-    }
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Curated selection" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Best Sellers" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_to_show", "min": 2, "max": 8, "step": 1, "label": "Products to Show", "default": 4 },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 4, "step": 1, "label": "Columns on Desktop", "default": 4 }
   ],
-  "presets": [
-    {
-      "name": "Featured Products",
-      "settings": {}
-    }
-  ]
+  "presets": [{ "name": "Featured Products" }]
 }
 {% endschema %}

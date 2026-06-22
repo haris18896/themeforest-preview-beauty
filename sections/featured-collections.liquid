@@ -1,100 +1,89 @@
 {% style %}
   .collections-grid-{{ section.id }} {
-    display: grid;
-    grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
-    gap: 2rem;
-  }
-  @media (max-width: 990px) {
-    .collections-grid-{{ section.id }} {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 576px) {
-    .collections-grid-{{ section.id }} {
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
-    }
+    --cols: {{ section.settings.columns_desktop }};
   }
   .collection-card {
     position: relative;
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    background-color: var(--color-background-alt);
+    background: var(--color-background-alt);
     border-radius: var(--button-radius);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+    transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease;
+  }
+  .collection-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.1);
   }
   .collection-card__image {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: var(--transition-slow);
+    transition: transform 0.7s var(--ease-out);
   }
-  .collection-card:hover .collection-card__image {
-    transform: scale(1.05);
-  }
+  .collection-card:hover .collection-card__image { transform: scale(1.08); }
   .collection-card__overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(0deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 60%);
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 55%);
     z-index: 2;
+    transition: opacity 0.4s ease;
   }
+  .collection-card:hover .collection-card__overlay { opacity: 0.9; }
   .collection-card__content {
     position: absolute;
-    bottom: 2rem;
-    left: 2rem;
-    right: 2rem;
+    bottom: var(--space-8);
+    left: var(--space-8);
+    right: var(--space-8);
     z-index: 3;
-    color: #FFFFFF;
+    color: #fff;
+    transform: translateY(8px);
+    transition: transform 0.4s var(--ease-out);
   }
+  .collection-card:hover .collection-card__content { transform: translateY(0); }
   .collection-card__title {
     font-family: var(--font-heading-family);
-    font-size: 1.75rem;
+    font-size: clamp(1.35rem, +2vw, 1.85rem);
     font-weight: 300;
-    margin-bottom: 0.5rem;
-    color: #FFFFFF;
+    margin-bottom: var(--space-2);
+    color: #fff;
   }
   .collection-card__link {
-    font-size: 0.8rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-weight: 600;
+    letter-spacing: 0.12em;
+    font-weight: 700;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
+    opacity: 0;
+    transition: opacity 0.35s ease;
   }
-  .collection-card__link svg {
-    width: 12px;
-    height: 12px;
-    transition: var(--transition-base);
-  }
-  .collection-card:hover .collection-card__link svg {
-    transform: translateX(4px);
-  }
+  .collection-card:hover .collection-card__link { opacity: 1; }
+  .collection-card__link svg { width: 12px; height: 12px; transition: transform 0.3s ease; }
+  .collection-card:hover .collection-card__link svg { transform: translateX(4px); }
 {% endstyle %}
 
 <div class="section">
   <div class="container">
     {%- if section.settings.title != blank or section.settings.subheading != blank -%}
-      <div class="text-center" style="margin-bottom: 3.5rem;">
+      <div class="section-header section-header--center reveal">
         {%- if section.settings.subheading != blank -%}
-          <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-accent); margin-bottom: 0.75rem; display: block;">
-            {{ section.settings.subheading | escape }}
-          </span>
+          <span class="section-header__eyebrow">{{ section.settings.subheading | escape }}</span>
         {%- endif -%}
         {%- if section.settings.title != blank -%}
-          <h2 style="margin-bottom: 0; font-weight: 300;">{{ section.settings.title | escape }}</h2>
+          <h2 class="section-header__title">{{ section.settings.title | escape }}</h2>
         {%- endif -%}
       </div>
     {%- endif -%}
 
-    <div class="collections-grid-{{ section.id }}">
+    <div class="scroll-row collections-grid-{{ section.id }}">
+      {%- assign unsplash_collections = 'skincare,serum,moisturizer,cleanser' | split: ',' -%}
       {%- for block in section.blocks -%}
         {%- assign collection = block.settings.collection -%}
-        <div class="collection-card" {{ block.shopify_attributes }}>
+        {%- assign unsplash_kw = unsplash_collections[forloop.index0] | default: 'beauty' -%}
+        <div class="collection-card reveal reveal--scale" {{ block.shopify_attributes }}>
           <div class="collection-card__overlay"></div>
-          
           {%- if collection.image != blank -%}
             <img class="collection-card__image"
               src="{{ collection.image | image_url: width: 800 }}"
@@ -110,16 +99,18 @@
               width="600"
               height="750">
           {%- else -%}
-            {{ 'collection-1' | placeholder_svg_tag: 'collection-card__image' }}
+            <img class="collection-card__image"
+              src="https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=800&h=1000&fit=crop"
+              alt="{{ collection.title | default: 'Collection' | escape }} — category image"
+              loading="lazy"
+              width="600"
+              height="750">
           {%- endif -%}
-
           <div class="collection-card__content">
-            <h3 class="collection-card__title">{{ collection.title | default: 'Collection Title' }}</h3>
-            <a href="{{ collection.url | default: '#' }}" class="collection-card__link">
-              Shop Collection 
-              <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M1 5h8M6 2l3 3-3 3" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+            <h3 class="collection-card__title">{{ collection.title | default: 'Collection' }}</h3>
+            <a href="{{ collection.url | default: routes.all_products_collection_url }}" class="collection-card__link">
+              Shop Collection
+              <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 5h8M6 2l3 3-3 3" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
           </div>
         </div>
@@ -133,54 +124,24 @@
   "name": "Featured Collections Grid",
   "max_blocks": 4,
   "settings": [
-    {
-      "type": "text",
-      "id": "subheading",
-      "label": "Subheading",
-      "default": "Shop by Category"
-    },
-    {
-      "type": "text",
-      "id": "title",
-      "label": "Heading",
-      "default": "Explore our collections"
-    },
-    {
-      "type": "range",
-      "id": "columns_desktop",
-      "min": 2,
-      "max": 4,
-      "step": 1,
-      "label": "Columns on Desktop",
-      "default": 3
-    }
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Shop by Category" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Explore our collections" },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 4, "step": 1, "label": "Columns on Desktop", "default": 3 }
   ],
   "blocks": [
     {
       "type": "collection",
       "name": "Collection",
       "settings": [
-        {
-          "type": "collection",
-          "id": "collection",
-          "label": "Collection"
-        },
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Banner Override (Optional)"
-        }
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Banner Override (Optional)" }
       ]
     }
   ],
   "presets": [
     {
       "name": "Featured Collections Grid",
-      "blocks": [
-        { "type": "collection" },
-        { "type": "collection" },
-        { "type": "collection" }
-      ]
+      "blocks": [{ "type": "collection" }, { "type": "collection" }, { "type": "collection" }]
     }
   ]
 }

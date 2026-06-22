@@ -4,6 +4,11 @@
       "skip_to_text": "Skip to content",
       "close": "Close"
     },
+    "404": {
+      "title": "Page not found",
+      "text": "The page you're looking for doesn't exist or has been moved.",
+      "button": "Back to Home"
+    },
     "cart": {
       "title": "Your Cart",
       "empty": "Your cart is currently empty.",
@@ -13,6 +18,11 @@
       "view_cart": "View Cart",
       "add_to_cart": "Add to Cart",
       "item_added": "Item added to cart",
+      "remove": "Remove",
+      "taxes_note": "Shipping & taxes calculated at checkout.",
+      "shipping_away": "Add",
+      "shipping_free": "more for free shipping",
+      "shipping_unlocked": "You qualify for free shipping!",
       "items_count": {
         "one": "1 item",
         "other": "{{ count }} items"
@@ -21,7 +31,7 @@
     "search": {
       "title": "Search",
       "placeholder": "Search our store...",
-      "submit": "Submit",
+      "submit": "Search",
       "no_results": "No results found for \"{{ terms }}\"",
       "results_with_count": {
         "one": "1 result found",
@@ -34,6 +44,28 @@
       "success": "Thanks for subscribing!"
     }
   },
+  "collections": {
+    "general": {
+      "products": "products",
+      "load_more": "Load More"
+    },
+    "filters": {
+      "title": "Filter",
+      "availability": "Availability"
+    },
+    "sorting": {
+      "title": "Sort by"
+    }
+  },
+  "contact": {
+    "form": {
+      "title": "Send us a message",
+      "name": "Your Name",
+      "email": "Email Address",
+      "message": "Message",
+      "submit": "Send Message"
+    }
+  },
   "products": {
     "product": {
       "add_to_cart": "Add to Cart",
@@ -43,10 +75,21 @@
       "price": {
         "from": "From",
         "regular_price": "Regular price",
-        "sale_price": "Sale price"
+        "sale_price": "Sale"
       },
       "reviews": {
-        "no_reviews": "No reviews yet"
+        "no_reviews": "No reviews yet",
+        "count": "reviews"
+      },
+      "shipping": {
+        "free": "Free Express Shipping",
+        "estimate": "Ships tomorrow, arrives in 2–4 days."
+      },
+      "tabs": {
+        "description": "Description",
+        "ingredients": "Ingredients",
+        "how_to_use": "How to Use",
+        "reviews": "Reviews"
       }
     }
   },

@@ -153,6 +153,21 @@
           }
         ],
         "default": "drawer"
+      },
+      {
+        "type": "range",
+        "id": "free_shipping_threshold",
+        "min": 25,
+        "max": 200,
+        "step": 5,
+        "unit": "$",
+        "label": "Free Shipping Threshold",
+        "default": 75
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon"
       }
     ]
   },

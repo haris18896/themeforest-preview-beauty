@@ -1,0 +1,37 @@
+{% style %}
+  .error-page {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-16);
+  }
+  .error-page__code {
+    font-family: var(--font-heading-family);
+    font-size: clamp(6rem, 15vw, 12rem);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--color-accent);
+    opacity: 0.3;
+    margin-bottom: var(--space-4);
+  }
+  .error-page__title { font-weight: 300; margin-bottom: var(--space-4); }
+  .error-page__text { color: var(--color-text-muted); margin-bottom: var(--space-8); max-width: 400px; margin-inline: auto; }
+{% endstyle %}
+
+<div class="error-page reveal">
+  <div>
+    <div class="error-page__code" aria-hidden="true">404</div>
+    <h1 class="error-page__title">{{ 'general.404.title' | t | default: 'Page not found' }}</h1>
+    <p class="error-page__text">{{ 'general.404.text' | t | default: "The page you're looking for doesn't exist or has been moved." }}</p>
+    <a href="{{ routes.root_url }}" class="button button--primary">{{ 'general.404.button' | t | default: 'Back to Home' }}</a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "404 Page",
+  "settings": []
+}
+{% endschema %}

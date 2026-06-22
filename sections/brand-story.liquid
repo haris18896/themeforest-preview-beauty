@@ -57,7 +57,7 @@
 {% endstyle %}
 
 <div class="section">
-  <div class="container brand-story-{{ section.id }}">
+  <div class="container brand-story-{{ section.id }} reveal">
     
     <!-- Image/Media Block -->
     <div class="brand-story-{{ section.id }}__media">
@@ -69,7 +69,12 @@
           width="800"
           height="1000">
       {%- else -%}
-        {{ 'image' | placeholder_svg_tag: 'brand-story-' | append: section.id | append: '__img placeholder-svg' }}
+        <img class="brand-story-{{ section.id }}__img"
+          src="https://images.unsplash.com/photo-1612817288484-6f916006741a?w=800&h=1000&fit=crop"
+          alt="Brand story — natural skincare ingredients"
+          loading="lazy"
+          width="800"
+          height="1000">
       {%- endif -%}
     </div>
 

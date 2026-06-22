@@ -1,0 +1,40 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-about",
+      "settings": {
+        "heading": "Our Story",
+        "subheading": "Born from a belief that skincare should be a grounding ritual — not a complicated routine."
+      },
+      "blocks": {
+        "split_1": {
+          "type": "split",
+          "settings": {
+            "eyebrow": "Our Philosophy",
+            "title": "Nature-guided formulations",
+            "text": "<p>Every product is crafted with certified botanical concentrates and active vitamins — nothing more, nothing less. We believe in transparency, sustainability, and the power of simple rituals.</p>"
+          }
+        },
+        "split_2": {
+          "type": "split",
+          "settings": {
+            "reverse": true,
+            "eyebrow": "Our Process",
+            "title": "Small-batch, always fresh",
+            "text": "<p>Each batch is produced in limited quantities to ensure peak potency. Our lab in Stockholm follows strict cold-press extraction methods to preserve every nutrient.</p>"
+          }
+        },
+        "timeline": {
+          "type": "timeline",
+          "settings": {}
+        },
+        "team": {
+          "type": "team",
+          "settings": {}
+        }
+      },
+      "block_order": ["split_1", "split_2", "timeline", "team"]
+    }
+  },
+  "order": ["main"]
+}

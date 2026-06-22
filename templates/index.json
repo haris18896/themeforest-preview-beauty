@@ -3,7 +3,9 @@
     "hero": {
       "type": "hero-banner",
       "settings": {
-        "text_color_theme": "dark",
+        "text_color_theme": "light",
+        "overlay_opacity": 45,
+        "height_desktop": 100,
         "subheading": "PURE RITUAL SKINCARE",
         "heading": "Honest products made for mindful rituals",
         "text": "Nourish your skin with botanical, vegan concentrates harvested in harmony with nature.",
@@ -53,6 +55,13 @@
     "testimonials": {
       "type": "testimonials",
       "settings": {}
+    },
+    "newsletter": {
+      "type": "newsletter-banner",
+      "settings": {
+        "heading": "Join the ritual",
+        "text": "Subscribe for skincare rituals, exclusive offers, and 15% off your first order."
+      }
     }
   },
   "order": [
@@ -62,6 +71,7 @@
     "collections",
     "products",
     "slider",
-    "testimonials"
+    "testimonials",
+    "newsletter"
   ]
 }
